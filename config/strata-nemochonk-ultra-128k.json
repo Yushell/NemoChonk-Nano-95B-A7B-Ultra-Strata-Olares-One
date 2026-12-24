@@ -1,0 +1,73 @@
+{
+ "exe": "component:strata-nemochonk",
+ "args": [
+  "--model",
+  "/var/lib/strata-data/models/nemochonk/NemoChonk-Nano-95B-A7B-Ultra.strata",
+  "--ctx",
+  "131072",
+  "--vision",
+  "/var/lib/strata-data/models/nemochonk/NemoChonk-Nano-95B-A7B-Vision.strata",
+  "--vision-mode",
+  "cpu",
+  "--dmtp5",
+  "/var/lib/strata-data/models/nemochonk/NemoChonk-Nano-95B-A7B-DMTP5.strata"
+ ],
+ "cwd": "/opt/strata/components/control/0.1.92",
+ "tokenizer": "/var/lib/strata-data/models/nemochonk/tokenizer-serve",
+ "model_name": "nemochonk-ultra",
+ "arch": "nemochonk",
+ "log": "/opt/strata/logs/nemochonk-ultra-128k.engine.log",
+ "lib_dirs": [],
+ "port": 8001,
+ "drafting": "off",
+ "family": "nemochonk",
+ "nemochonk_vision": "/var/lib/strata-data/models/nemochonk/NemoChonk-Nano-95B-A7B-Vision.strata",
+ "nemochonk_dmtp5": "/var/lib/strata-data/models/nemochonk/NemoChonk-Nano-95B-A7B-DMTP5.strata",
+ "nemochonk_vision_device": "cpu",
+ "nemochonk_vision_ram_gib": 1.62,
+ "nemochonk_plan": {
+  "tier": "hybrid",
+  "tier_mode": "B",
+  "words": "the hot experts in video memory (15.1 of 42.2 GiB), the rest in RAM (29.9 GiB)",
+  "vram_use_gib": 22.58,
+  "ram_use_gib": 29.89,
+  "ssd_gib": 0.0
+ },
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "min_p": 0.005
+ },
+ "gpu": 0,
+ "gpus_asked": true,
+ "shape_title": "Mistral 5 Nano NemoChonk-Nano-95B-A7B",
+ "args_written": [
+  "--model",
+  "/var/lib/strata-data/models/nemochonk/NemoChonk-Nano-95B-A7B-Ultra.strata",
+  "--ctx",
+  "131072",
+  "--vision",
+  "/var/lib/strata-data/models/nemochonk/NemoChonk-Nano-95B-A7B-Vision.strata",
+  "--vision-mode",
+  "cpu",
+  "--dmtp5",
+  "/var/lib/strata-data/models/nemochonk/NemoChonk-Nano-95B-A7B-DMTP5.strata"
+ ],
+ "state_epoch": 2,
+ "host": "0.0.0.0",
+ "api_key": "none",
+ "open_browser": false,
+ "engine_ready_s": 760,
+ "args_derived": [
+  "--model",
+  "/var/lib/strata-data/models/nemochonk/NemoChonk-Nano-95B-A7B-Ultra.strata",
+  "--ctx",
+  "131072",
+  "--vision",
+  "/var/lib/strata-data/models/nemochonk/NemoChonk-Nano-95B-A7B-Vision.strata",
+  "--vision-mode",
+  "cpu",
+  "--dmtp5",
+  "/var/lib/strata-data/models/nemochonk/NemoChonk-Nano-95B-A7B-DMTP5.strata"
+ ]
+}

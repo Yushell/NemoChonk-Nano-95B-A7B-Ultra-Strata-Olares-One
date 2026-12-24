@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+verify-out/
+needle.jsonl
+*.log

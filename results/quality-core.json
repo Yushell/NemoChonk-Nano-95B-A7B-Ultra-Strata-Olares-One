@@ -1,0 +1,388 @@
+{
+ "group": "core",
+ "model": "nemochonk-ultra",
+ "base": "http://127.0.0.1:8001",
+ "started": "2026-12-23T13:58:56",
+ "cases": {
+  "code_merge_intervals": {
+   "pass": true,
+   "tokens": 1097,
+   "prompt_tokens": 77,
+   "finish": "stop",
+   "elapsed": 10.14,
+   "decode_tps": 112.7,
+   "reasoning_chars": 4083,
+   "stdout": null,
+   "code_chars": 881,
+   "content": "```python\ndef merge_intervals(intervals):\n    try:\n        iterator = iter(intervals)\n    except TypeError as exc:\n        raise ValueError(\"intervals must be an iterable of [start, end] lists\") from exc\n\n    validated = []\n    for interval in iterator:\n        if (\n            not isinstance(interval, list)\n            or len(interval) != 2\n            or any(type(value) is not int for value in interval)\n            or interval[0] > interval[1]\n        ):\n            raise ValueError(\n                \"Each interval must be a [start, end] list of integers with start <= end\"\n            )\n     "
+  },
+  "code_lru_cache": {
+   "pass": true,
+   "tokens": 231,
+   "prompt_tokens": 63,
+   "finish": "stop",
+   "elapsed": 2.23,
+   "decode_tps": 116.1,
+   "reasoning_chars": 458,
+   "stdout": null,
+   "code_chars": 491,
+   "content": "```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.cache = OrderedDict()\n\n    def get(self, key):\n        if key not in self.cache:\n            return -1\n        self.cache.move_to_end(key)\n        return self.cache[key]\n\n    def put(self, key, value):\n        self.cache[key] = value\n        self.cache.move_to_end(key)\n        if len(self.cache) > self.capacity:\n            self.cache.popitem(last=False)\n```"
+  },
+  "code_parse_log": {
+   "pass": true,
+   "tokens": 727,
+   "prompt_tokens": 100,
+   "finish": "stop",
+   "elapsed": 6.84,
+   "decode_tps": 114.2,
+   "reasoning_chars": 2136,
+   "stdout": null,
+   "code_chars": 814,
+   "content": "```python\nimport shlex\n\n\ndef parse_log(line):\n    try:\n        parts = shlex.split(line)\n    except ValueError as exc:\n        raise ValueError(\"Invalid log line\") from exc\n\n    if len(parts) < 2:\n        raise ValueError(\"Missing required field: ts or level\")\n\n    result = {\"ts\": parts[0], \"level\": parts[1]}\n\n    for part in parts[2:]:\n        if \"=\" not in part:\n            continue\n        key, value = part.split(\"=\", 1)\n        if key in {\"svc\", \"msg\", \"code\"}:\n            result[key] = value\n\n    missing = {\"svc\", \"msg\", \"code\"} - result.keys()\n    if missing:\n        raise ValueError(f\"M"
+  },
+  "code_dijkstra": {
+   "pass": true,
+   "tokens": 385,
+   "prompt_tokens": 76,
+   "finish": "stop",
+   "elapsed": 3.97,
+   "decode_tps": 114.8,
+   "reasoning_chars": 807,
+   "stdout": null,
+   "code_chars": 913,
+   "content": "```python\nimport heapq\nimport itertools\n\n\ndef shortest_path(graph, start, end):\n    if start == end:\n        return [start]\n\n    distances = {start: 0}\n    previous = {}\n    counter = itertools.count()\n    queue = [(0, next(counter), start)]\n\n    while queue:\n        distance, _, node = heapq.heappop(queue)\n        if distance != distances[node]:\n            continue\n        if node == end:\n            path = []\n            while node is not None:\n                path.append(node)\n                node = previous.get(node)\n            return path[::-1]\n\n        for neighbor, weight in graph.get"
+  },
+  "code_topo_sort": {
+   "pass": true,
+   "tokens": 549,
+   "prompt_tokens": 61,
+   "finish": "stop",
+   "elapsed": 5.09,
+   "decode_tps": 114.3,
+   "reasoning_chars": 1599,
+   "stdout": null,
+   "code_chars": 812,
+   "content": "```python\nfrom collections import deque\n\ndef topo_sort(nodes, edges):\n    nodes = list(nodes)\n    adjacency = {node: [] for node in nodes}\n    indegree = {node: 0 for node in nodes}\n\n    for before, after in edges:\n        if before not in adjacency or after not in adjacency:\n            raise ValueError(\"Edge references a node not in nodes\")\n        adjacency[before].append(after)\n        indegree[after] += 1\n\n    ready = deque(node for node in nodes if indegree[node] == 0)\n    order = []\n\n    while ready:\n        node = ready.popleft()\n        order.append(node)\n        for neighbor in adjac"
+  },
+  "code_bugfix_median": {
+   "pass": true,
+   "tokens": 197,
+   "prompt_tokens": 99,
+   "finish": "stop",
+   "elapsed": 2.05,
+   "decode_tps": 116.4,
+   "reasoning_chars": 431,
+   "stdout": null,
+   "code_chars": 208,
+   "content": "```python\ndef median(xs):\n    s = sorted(xs)\n    n = len(s)\n    if n == 0:\n        raise ValueError(\"median of empty sequence\")\n    mid = n // 2\n    if n % 2:\n        return s[mid]\n    return (s[mid - 1] + s[mid]) / 2\n```"
+  },
+  "code_semver": {
+   "pass": true,
+   "tokens": 1042,
+   "prompt_tokens": 84,
+   "finish": "stop",
+   "elapsed": 9.61,
+   "decode_tps": 112.6,
+   "reasoning_chars": 2823,
+   "stdout": null,
+   "code_chars": 955,
+   "content": "```python\nimport re\n\ndef parse_semver(text):\n    if not isinstance(text, str):\n        raise ValueError(\"malformed semantic version\")\n\n    match = re.fullmatch(\n        r\"(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\"\n        r\"(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?\"\n        r\"(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?\",\n        text,\n    )\n    if match is None:\n        raise ValueError(\"malformed semantic version\")\n\n    major, minor, patch, prerelease, build = match.groups()\n\n    if prerelease is not None:\n        for identifier in prerelease.split(\".\"):\n            if (\n              "
+  },
+  "code_threadsafe_counter": {
+   "pass": true,
+   "tokens": 187,
+   "prompt_tokens": 47,
+   "finish": "stop",
+   "elapsed": 1.81,
+   "decode_tps": 116.6,
+   "reasoning_chars": 403,
+   "stdout": null,
+   "code_chars": 420,
+   "content": "```python\nimport threading\n\n\nclass Counter:\n    def __init__(self):\n        self._value = 0\n        self._lock = threading.Lock()\n\n    def increment(self):\n        with self._lock:\n            self._value += 1\n            return self._value\n\n    def decrement(self):\n        with self._lock:\n            self._value -= 1\n            return self._value\n\n    def value(self):\n        with self._lock:\n            return self._value\n```"
+  },
+  "sql_query": {
+   "pass": true,
+   "sql": "SELECT customer, SUM(amount) AS total FROM orders WHERE created_at >= '2026-01-01' AND created_at < '2027-01-01' GROUP BY customer HAVING SUM(amount) > 25.0 ORDER BY total DESC",
+   "rows": [
+    [
+     "cara",
+     140.0
+    ],
+    [
+     "ana",
+     25.5
+    ]
+   ],
+   "error": null,
+   "tokens": 53,
+   "elapsed": 0.81
+  },
+  "multi_file_fix": {
+   "pass": true,
+   "files": [
+    "stats.py",
+    "report.py"
+   ],
+   "stdout": "mean=18.0 median=15.5\n",
+   "raw": "=== stats.py ===\n```python\ndef mean(xs):\n    return sum(xs) / len(xs)\n\n\ndef median(xs):\n    values = sorted(xs)\n    n = len(values)\n    middle = n // 2\n    if n % 2:\n        return values[middle]\n    return (values[middle - 1] + values[middle]) / 2\n```\n=== report.py ===\n```python\nfrom stats import mean, median\n\nxs = [4, 8, 15, 16, 23, 42]\nm = mean(xs)\nd = median(xs)\nprint('mean=%0.1f median=%0.1f' % (m, d))\n```",
+   "tokens": 258,
+   "elapsed": 2.59
+  },
+  "tool_roundtrip": {
+   "pass": true,
+   "call": {
+    "id": "call_d9766f88b11140529b4ff277",
+    "name": "read_sensor",
+    "arguments": "{\"id\": \"cpu-temp\"}"
+   },
+   "answer": "The CPU temperature reported by sensor `cpu-temp` is **71.4** (units not specified).",
+   "tokens": 94
+  },
+  "tool_parallel": {
+   "pass": true,
+   "n_calls": 2,
+   "calls": [
+    {
+     "id": "call_08cae9fc477f4e27b88021e9",
+     "name": "get_weather",
+     "arguments": "{\"city\": \"Lisbon\", \"unit\": \"c\"}"
+    },
+    {
+     "id": "call_0299e3606346482ea970f33c",
+     "name": "get_weather",
+     "arguments": "{\"city\": \"Tokyo\", \"unit\": \"c\"}"
+    }
+   ],
+   "answer": "I should respond to user asking weather Lisbon Tokyo right now use tools may call both one turn. I'll call get_weather for both. Can parallel via multi_tool_use. Should decide units unspecified. Defau"
+  },
+  "tool_chain": {
+   "pass": true,
+   "turns": 3,
+   "transcript": [
+    {
+     "calls": [
+      {
+       "id": "call_52c012c0d7b54fd39c616c16",
+       "name": "get_user",
+       "arguments": "{\"name\": \"Alice\"}"
+      }
+     ],
+     "answer": "I should respond to user: total value of Alice's two most recent orders. Should use tools. Should find user id by full name Alice? get_user name \"Alice\". Then l"
+    },
+    {
+     "calls": [
+      {
+       "id": "call_18b6ed88a42548349930e6eb",
+       "name": "list_orders",
+       "arguments": "{\"user_id\": \"u_17\"}"
+      }
+     ],
+     "answer": "Now list orders."
+    },
+    {
+     "calls": [],
+     "answer": "Alice\u2019s two most recent orders are **$20.00** (May 10, 2026) and **$22.50** (May 2, 2026).\n\n**Total value: $42.50.**"
+    }
+   ],
+   "final": "Alice\u2019s two most recent orders are **$20.00** (May 10, 2026) and **$22.50** (May 2, 2026).\n\n**Total value: $42.50.**"
+  },
+  "tool_error_recovery": {
+   "pass": true,
+   "first_args": "{\"date\": \"2026-11-27\", \"topic\": \"Launch\"}",
+   "retry": "{\"date\": \"27/11/2026\", \"topic\": \"Launch\"}",
+   "answer": "Tool error says calendar uses DD/MM/YYYY despite schema YYYY-MM-DD. I'll retry with 27/11/2026."
+  },
+  "tool_schema_strict": {
+   "pass": true,
+   "args": {
+    "title": "Export fails",
+    "priority": "high",
+    "meta": {
+     "product": "Atlas",
+     "version": "2.1"
+    }
+   },
+   "raw": "{\"title\": \"Export fails\", \"priority\": \"high\", \"meta\": {\"product\": \"Atlas\", \"version\": \"2.1\"}}"
+  },
+  "tool_faithfulness": {
+   "pass": true,
+   "answer": "The temperature of sensor **boiler-3** is **88.6\u00b0C**.",
+   "numbers": [
+    "3",
+    "88.6"
+   ]
+  },
+  "structured_invoice": {
+   "pass": false,
+   "obj": {
+    "customer": "Northwind",
+    "invoice": "8841",
+    "items": [
+     {
+      "product": "Atlas Pro sensor",
+      "qty": 3,
+      "unit_price": 149.5
+     }
+    ],
+    "shipping": 24.0,
+    "due_date": "2026-12-15",
+    "po": "PO-7731"
+   },
+   "raw": "{\"customer\":\"Northwind\",\"invoice\":\"8841\",\"items\":[{\"product\":\"Atlas Pro sensor\",\"qty\":3,\"unit_price\":149.5}],\"shipping\":24.0,\"due_date\":\"2026-12-15\",\"po\":\"PO-7731\"}",
+   "tokens": 209
+  },
+  "structured_events": {
+   "pass": true,
+   "got": [
+    [
+     "Monday",
+     "API gateway",
+     "09:15"
+    ],
+    [
+     "Tuesday",
+     "mobile app",
+     "16:05"
+    ],
+    [
+     "Wednesday",
+     "gateway patch",
+     "08:30"
+    ]
+   ],
+   "raw": "[\n  {\"day\": \"Monday\", \"item\": \"API gateway\", \"time\": \"09:15\"},\n  {\"day\": \"Tuesday\", \"item\": \"mobile app\", \"time\": \"16:05\"},\n  {\"day\": \"Wednesday\", \"item\": \"gateway patch\", \"time\": \"08:30\"}\n]"
+  },
+  "structured_json_schema": {
+   "pass": true,
+   "obj": {
+    "severity": "high",
+    "service": "checkout API",
+    "summary": "Checkout API returns 500 errors for all EU users since 10:00, impacting revenue."
+   },
+   "error": null,
+   "raw": "{\"severity\":\"high\",\"service\":\"checkout API\",\"summary\":\"Checkout API returns 500 errors for all EU users since 10:00, impacting revenue.\"}"
+  },
+  "if_bullets_exact": {
+   "pass": true,
+   "n_bullets": 3,
+   "word_counts": [
+    3,
+    4,
+    3
+   ],
+   "raw": "- Faster data retrieval\n- Reduced query execution time\n- Improved search performance"
+  },
+  "if_lipogram": {
+   "pass": false,
+   "words": 75,
+   "has_e": true,
+   "raw": "Backups matter because data loss can strike without warning. A disk can fail, a device can be lost, or a file can be corrupted. Without a copy, all that work may vanish. A backup gives you a safe place to restore your files, photos, and records. It also guards against ransom attacks and accidental d"
+  },
+  "if_word_count": {
+   "pass": false,
+   "words": 39,
+   "raw": "The French Revolution stemmed from financial crisis, heavy taxation, and food shortages. Enlightenment ideas challenged absolute monarchy, while social inequality between estates fueled resentment. Weak leadership under Louis XVI, combined with popular unrest and political corruption, created revolu"
+  },
+  "if_language_french": {
+   "pass": true,
+   "raw": "La capitale du Japon est Tokyo."
+  },
+  "if_forbidden_words": {
+   "pass": false,
+   "words": 71,
+   "found": [],
+   "raw": "Database migration status update: The primary database has been successfully migrated to the new server infrastructure. All tables, indexes, and stored procedures transferred without data loss. Application connectivity tests passed across all environments. The legacy database remains in read-only mo"
+  },
+  "if_markdown_table": {
+   "pass": true,
+   "table_rows": 5,
+   "raw": "| Name | Role | Start |\n|------|------|-------|\n| Alice Chen | Project Lead | 2024-01-15 |\n| Bob Martinez | Backend Developer | 2024-02-01 |\n| Carol Singh | Frontend Developer | 2024-02-10 |\n| David Kim | QA Engineer | 2024-03-05 |"
+  },
+  "reason_pens": {
+   "pass": true,
+   "answer": "28",
+   "reasoning_chars": 200,
+   "tokens": 73,
+   "elapsed": 0.94
+  },
+  "reason_logic": {
+   "pass": true,
+   "answer": "Ben",
+   "reasoning_chars": 194
+  },
+  "reason_date": {
+   "pass": true,
+   "expected": "Sunday",
+   "answers": [
+    "Sunday",
+    "Sunday",
+    "Sunday"
+   ],
+   "passes": "3/3"
+  },
+  "reason_csv": {
+   "pass": true,
+   "expected_total": 310.0,
+   "passes": "3/3",
+   "answers": [
+    "total=310\nbest_region=east\natlas_units=17",
+    "total=310\nbest_region=east\natlas_units=17",
+    "total=310\nbest_region=east\natlas_units=17"
+   ]
+  },
+  "reason_trace": {
+   "pass": true,
+   "expected": "[2, 6]",
+   "answer": "[2, 6]"
+  },
+  "reason_bugfind": {
+   "pass": true,
+   "answer": "The loop has an off-by-one error that omits the final valid window; it should be `for i in range(len(xs) - k + 1):`."
+  },
+  "reason_units": {
+   "pass": true,
+   "answer": "5 miles = **8.05 km**"
+  },
+  "effort_none": {
+   "pass": true,
+   "answer": "**14:35 + 3h15m + 25m + 2h15m = 20:30**\n\n- First leg: 312 km \u00f7 96 km/h = 3.25 h = 3h15m \u2192 arrives at 17:50\n- Wait: 25 minutes \u2192 departs at 18:15\n- Second leg: 180 km \u00f7 80 km/h = 2.25 h = 2h15m \u2192 arrives at **20:30**",
+   "last_time": "20:30",
+   "tokens": 106,
+   "reasoning_chars": 0,
+   "elapsed": 1.13,
+   "decode_tps": 121.0
+  },
+  "effort_low": {
+   "pass": true,
+   "answer": "20:30",
+   "last_time": "20:30",
+   "tokens": 77,
+   "reasoning_chars": 159,
+   "elapsed": 0.79,
+   "decode_tps": 128.0
+  },
+  "effort_high": {
+   "pass": true,
+   "answer": "20:30",
+   "last_time": "20:30",
+   "tokens": 152,
+   "reasoning_chars": 364,
+   "elapsed": 1.46,
+   "decode_tps": 123.3
+  },
+  "effort_xhigh": {
+   "pass": true,
+   "answer": "20:30",
+   "last_time": "20:30",
+   "tokens": 214,
+   "reasoning_chars": 469,
+   "elapsed": 1.93,
+   "decode_tps": 123.0
+  }
+ },
+ "summary": {
+  "passed": 32,
+  "total": 36,
+  "at": "2026-12-23T14:00:15"
+ }
+}

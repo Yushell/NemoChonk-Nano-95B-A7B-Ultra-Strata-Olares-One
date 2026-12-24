@@ -1,0 +1,7 @@
+CHECK served_id PASS ids=['nemochonk-ultra'] n_ctx=131072
+CHECK props_ctx PASS n_ctx=131072 want=131072
+CHECK prefill_decode PASS prompt_n=3626 prefill=5295.4 t/s decode=115.6 t/s wall=1.9s
+CHECK chat_generation PASS content='READY' reasoning='I need respond to user "Reply with the single word READY." I'
+CHECK tool_call PASS calls=[{"id": "call_6bf409fe91504b69b4564b1b", "type": "function", "function": {"name": "get_weather", "arguments": "{\"city\": \"Paris\"}"}}]
+CHECK vision_ocr PASS content='BLUE-FALCON-42'
+SUMMARY ALL_PASS

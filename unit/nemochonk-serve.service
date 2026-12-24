@@ -1,0 +1,19 @@
+[Unit]
+Description=NemoChonk-Nano-95B-A7B Ultra OpenAI-compatible inference lane (Strata, :8001)
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+Environment=NEMOCHONK_ENV=%h/.config/nemochonk-serve.env
+ExecStart=%h/.local/bin/nemochonk-serve.sh
+StandardOutput=append:%h/.local/state/strata/nemochonk-serve.out
+StandardError=append:%h/.local/state/strata/nemochonk-serve.out
+Restart=always
+RestartSec=5
+RestartSteps=6
+RestartMaxDelaySec=300
+KillMode=mixed
+TimeoutStopSec=60
+
+[Install]
+WantedBy=default.target

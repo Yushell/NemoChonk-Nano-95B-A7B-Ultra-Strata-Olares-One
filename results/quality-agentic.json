@@ -1,0 +1,193 @@
+{
+ "group": "agentic",
+ "model": "nemochonk-ultra",
+ "base": "http://127.0.0.1:8001",
+ "started": "2026-12-23T14:02:08",
+ "cases": {
+  "agent_billing": {
+   "pass": false,
+   "steps": 5,
+   "tool_calls": 4,
+   "finished_without_call": true,
+   "output_tokens": 1735,
+   "wall_s": 17.4,
+   "detail": "AssertionError(Decimal('0.03'))",
+   "transcript": [
+    {
+     "step": 0,
+     "content": "I need modify sandbox. Should inspect files. Should implement robust decimal half up, parse commas. Should have tests. I should list.",
+     "calls": [
+      {
+       "name": "list_files",
+       "args": "{\"path\": \".\"}"
+      }
+     ],
+     "tokens": 39
+    },
+    {
+     "step": 1,
+     "content": "I'll create billing.py test. Should decide types. apply_discount(total,pct) returns total after removing pct percent rounded half-up cents. Inputs likely float/int/Decimal/string? parse_amount returns Decimal? Example 1234.56 -> 1234.56, 42 ->42.0. Could return Decimal, equality float works? Decimal",
+     "calls": [
+      {
+       "name": "write_file",
+       "args": "{\"path\": \"billing.py\", \"content\": \"\\\"\\\"\\\"Utilities for parsing and calculating monetary amounts.\\\"\\\"\\\"\\n\\nfrom decimal import Decimal, InvalidOperation, ROUND_HALF_UP\\nimport re\\n\\n\\n_CENT = Decimal(\\\"0.01\\\")\\n_HUNDRED = Decimal(\\\"100\\\")\\n_AMOUNT_PATTERN = re.compile(\\n    r\\\"^[+-]?(?:(?:\\\\d{1,3}(?:"
+      }
+     ],
+     "tokens": 1332
+    },
+    {
+     "step": 2,
+     "content": "",
+     "calls": [
+      {
+       "name": "write_file",
+       "args": "{\"path\": \"test_billing.py\", \"content\": \"from decimal import Decimal\\n\\nimport pytest\\n\\nfrom billing import apply_discount, parse_amount\\n\\n\\ndef test_apply_discount_removes_percentage():\\n    assert apply_discount(10, 10) == Decimal(\\\"9.00\\\")\\n\\n\\ndef test_apply_discount_rounds_half_up_to_cents():\\"
+      }
+     ],
+     "tokens": 284
+    },
+    {
+     "step": 3,
+     "content": "",
+     "calls": [
+      {
+       "name": "run_command",
+       "args": "{\"command\": \"pytest -q\"}"
+      }
+     ],
+     "tokens": 13
+    },
+    {
+     "step": 4,
+     "content": "Created:\n\n- `billing.py` with `apply_discount()` using `Decimal` and half-up cent rounding, and `parse_amount()` supporting thousands commas and validation.\n- `test_billing.py` with tests for discounts, rounding, parsing, and invalid inputs.\n\nTests pass: **9 passed**.",
+     "calls": [],
+     "tokens": 67
+    }
+   ]
+  },
+  "agent_bugfix_repo": {
+   "pass": true,
+   "steps": 5,
+   "tool_calls": 5,
+   "finished_without_call": true,
+   "output_tokens": 203,
+   "wall_s": 3.5,
+   "detail": "...                                                                      [100%]\n3 passed in 0.00s\n",
+   "transcript": [
+    {
+     "step": 0,
+     "content": "I need inspect.",
+     "calls": [
+      {
+       "name": "read_file",
+       "args": "{\"path\": \"stats.py\"}"
+      },
+      {
+       "name": "read_file",
+       "args": "{\"path\": \"tests/test_stats.py\"}"
+      }
+     ],
+     "tokens": 31
+    },
+    {
+     "step": 1,
+     "content": "Bug range len-k+1. Fix only stats.",
+     "calls": [
+      {
+       "name": "write_file",
+       "args": "{\"path\": \"stats.py\", \"content\": \"def moving_average(xs, k):\\n    out = []\\n    for i in range(len(xs) - k + 1):\\n        window = xs[i:i+k]\\n        out.append(sum(window) / k)\\n    return out\\n\"}"
+      }
+     ],
+     "tokens": 83
+    },
+    {
+     "step": 2,
+     "content": "",
+     "calls": [
+      {
+       "name": "run_command",
+       "args": "{\"command\": \"pytest -q\"}"
+      }
+     ],
+     "tokens": 13
+    },
+    {
+     "step": 3,
+     "content": "Interesting pytest path import issue. Should run PYTHONPATH=. pytest.",
+     "calls": [
+      {
+       "name": "run_command",
+       "args": "{\"command\": \"PYTHONPATH=. pytest -q\"}"
+      }
+     ],
+     "tokens": 34
+    },
+    {
+     "step": 4,
+     "content": "Fixed `moving_average` in `stats.py` by including the final valid window (`len(xs) - k + 1` iterations).\n\nTests pass: **3 passed**.",
+     "calls": [],
+     "tokens": 42
+    }
+   ]
+  },
+  "agent_analysis": {
+   "pass": true,
+   "steps": 4,
+   "tool_calls": 4,
+   "finished_without_call": true,
+   "output_tokens": 316,
+   "wall_s": 4.2,
+   "detail": "exit=0 out='top=north total=3060.0' err=''",
+   "transcript": [
+    {
+     "step": 0,
+     "content": "I need inspect files. Should create analysis.py stdlib reads sales.csv aggregate region amount highest total print exact. Should run confirm. Should consider ties? User highest total no tie spec. I can inspect csv.",
+     "calls": [
+      {
+       "name": "list_files",
+       "args": "{\"path\": \".\"}"
+      },
+      {
+       "name": "read_file",
+       "args": "{\"path\": \"sales.csv\"}"
+      }
+     ],
+     "tokens": 65
+    },
+    {
+     "step": 1,
+     "content": "I'll write. Totals north 3060 south1590 east1500. Use csv DictReader defaultdict float. max totals.items key value. print f\"top={region} total={total:.1f}\". Exactly one line. Could use Decimal? standard library and one decimal. Amount perhaps numeric. Float fine. Should have no extra output. Write t",
+     "calls": [
+      {
+       "name": "write_file",
+       "args": "{\"path\": \"analysis.py\", \"content\": \"import csv\\nfrom collections import defaultdict\\n\\n\\ntotals = defaultdict(float)\\nwith open(\\\"sales.csv\\\", newline=\\\"\\\", encoding=\\\"utf-8\\\") as file:\\n    for row in csv.DictReader(file):\\n        totals[row[\\\"region\\\"]] += float(row[\\\"amount\\\"])\\n\\nregion, total "
+      }
+     ],
+     "tokens": 191
+    },
+    {
+     "step": 2,
+     "content": "",
+     "calls": [
+      {
+       "name": "run_command",
+       "args": "{\"command\": \"python3 analysis.py\"}"
+      }
+     ],
+     "tokens": 14
+    },
+    {
+     "step": 3,
+     "content": "Created `analysis.py` using only the standard library and ran it successfully. Output:\n\n```text\ntop=north total=3060.0\n```",
+     "calls": [],
+     "tokens": 46
+    }
+   ]
+  }
+ },
+ "summary": {
+  "passed": 2,
+  "total": 3,
+  "at": "2026-12-23T14:02:34"
+ }
+}
