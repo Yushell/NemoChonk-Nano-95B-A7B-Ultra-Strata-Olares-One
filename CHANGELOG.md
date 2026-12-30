@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.0 · 2026-12-30
+
+Updated the lane to **Strata 0.2.46 / Control 0.1.98 / `strata-nemochonk` 0.1.97** (from 0.2.40 / Control 0.1.92 / engine 0.1.93). Lossless sampled DMTP-5 drafting now runs at T=1.0: short chat decode 115.6 → 139.9 t/s (+21%), essay 108.9 → 125.7 t/s (+15%); T=0 and prefill unchanged within noise. Tried Ultra at 64K/parallel 1 (no meaningful gain; rejected) and Compact 128K (faster: 156 short / 160 essay T=1.0, but quality drops per publisher KLD 0.0097 → 0.0418 and top-1 98.25% → 94.58%; kept only as an optional on-disk pack). Final lane remains **Ultra, 128K, parallel 3**, enabled at boot; `verify.sh` ALL_PASS and 32K needle PASS. Details: `results/2026-12-30-strata-0.2.46-bench.md`.
+
 ## v1.0.0 · 2026-12-23
 
 Initial release: serving recipe for **Mistral 5 Nano NemoChonk 95B (Preview)** on one Olares One (RTX 5090 Laptop,

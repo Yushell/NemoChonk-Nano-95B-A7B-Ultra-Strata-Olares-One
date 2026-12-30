@@ -12,7 +12,7 @@
   "--dmtp5",
   "/var/lib/strata-data/models/nemochonk/NemoChonk-Nano-95B-A7B-DMTP5.strata"
  ],
- "cwd": "/opt/strata/components/control/0.1.92",
+ "cwd": "/opt/strata/components/control/0.1.98",
  "tokenizer": "/var/lib/strata-data/models/nemochonk/tokenizer-serve",
  "model_name": "nemochonk-ultra",
  "arch": "nemochonk",

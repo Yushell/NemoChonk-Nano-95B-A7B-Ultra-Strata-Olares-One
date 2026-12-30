@@ -3,8 +3,9 @@
 A serving recipe for **Mistral 5 Nano NemoChonk 95B (Preview)** (95.2B total parameters, 6.7B active per token, 1M-token
 context, image input, tunable reasoning effort) on a single **Olares One** (RTX 5090 Laptop, 24 GB VRAM, 91 GB RAM).
 The checkpoint is the **Ultra** pack from `strata-engine` (50.70 GB, 4.02 bpw routed experts) with its DMTP5 draft and
-Vision companion files, served by **Strata 0.2.40**'s `nemochonk` shape (engine `strata-nemochonk` 0.1.93, Control 0.1.92)
+Vision companion files, served by **Strata 0.2.46**'s `nemochonk` shape (engine `strata-nemochonk` 0.1.97, Control 0.1.98)
 at **131,072 context**, with the hot experts in VRAM and the rest in system RAM, and an OpenAI-compatible API on `:8001`.
+Updated 2026-12-30; see [2026-12-30 update](#2026-12-30-update-strata-0246-v110) for the current engine benchmarks.
 
 Everything here was measured on this hardware class in December 2026. The weights are not hosted here. This repo is the
 config, the unit, the probes and the measured record.
@@ -32,7 +33,7 @@ The full list is at the end of this README.
 
 ## Results at a glance
 
-Measured 2026-12-23 on this build unless a row says otherwise.
+Baseline measured 2026-12-23 on Strata app 0.2.40 / Control 0.1.92 / engine 0.1.93 unless a row says otherwise. The current engine (Strata 0.2.46 / engine 0.1.97) keeps the same quality and improves sampled decode; see the update section below.
 
 | Metric | Result |
 |---|---|
@@ -55,6 +56,25 @@ Measured 2026-12-23 on this build unless a row says otherwise.
 | Host RAM | 50 GiB in use of 91 GB with the pack loaded (40 GB available); about 29.9 GiB of experts in RAM, 1.62 GiB vision |
 | Weights | Ultra **50,699,124,736 B**, DMTP5 1,075,544,064 B, Vision 1,742,110,720 B, plus the `tokenizer/` folder |
 | Probe script | `LANE_URL=http://127.0.0.1:8001 ./scripts/verify.sh` runs the contract and a 32K needle |
+
+## 2026-12-30 update: Strata 0.2.46 (v1.1.0)
+
+The Olares One lane was updated to **Strata 0.2.46 / Control 0.1.98 / `strata-nemochonk` 0.1.97** and re-benchmarked with the same Ultra pack, 131,072 context and `--parallel 3`. The new engine turns on lossless DMTP-5 speculative decoding for sampled requests at the model's default `temperature=1.0`.
+
+Decode tokens/second (`predicted_per_second`), `reasoning_effort=none`, short = 160 max tokens, essay = 512 max tokens; prefill from a unique 7K / 28K-token prompt:
+
+| Config | Engine | short T=0 | short T=1.0 | essay T=0 | essay T=1.0 | prefill 8K | prefill 32K |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Ultra 128K, parallel 3 | Control 0.1.94 / engine 0.1.94 (before) | 140.4 | 115.6 | 131.6 | 108.9 | 4,780 | 4,912 |
+| **Ultra 128K, parallel 3** | **Control 0.1.98 / engine 0.1.97** | **139.5** | **139.9** | **138.1** | **125.7** | 4,423 | 4,963 |
+| Ultra 64K, parallel 1 | Control 0.1.98 / engine 0.1.97 | 141.2 | 140.1 | 136.1 | 129.3 | 4,433 | 4,931 |
+| Compact 128K, parallel 3 | Control 0.1.98 / engine 0.1.97 | 148.4 | 156.1 | 160.9 | 160.0 | 4,609 | 4,846 |
+
+- **Update win:** sampled chat at T=1.0 is up **+21% short / +15% essay**; T=0 and prefill are unchanged within noise. Drafting now engages at both T=0 and T=1.0 (`draft_n` > 0 at T=1.0 in the timings and `MTP_STATS` in the engine log).
+- **64K + parallel 1 rejected:** no meaningful gain over 128K + parallel 3 and loses half the context window.
+- **Compact trialed, not chosen:** faster (156 short / 160 essay at T=1.0) but 2.92 bpw experts; publisher Golden-36 quality drops from KLD 0.0097 / top-1 98.25% (Ultra) to KLD 0.0418 / top-1 94.58% (Compact). The pack was kept on disk only as an optional experiment.
+- **Final state:** Ultra 128K, parallel 3, enabled at boot; `scripts/verify.sh` ALL_PASS (served id, context, prefill/decode, chat, tool call, vision OCR) and 32K needle PASS (7.1 s). Full record: [`results/2026-12-30-strata-0.2.46-bench.md`](results/2026-12-30-strata-0.2.46-bench.md).
+- **Gotcha:** Strata update removes the previous Control folder. Custom run configs and launch presets that hard-coded `cwd` to Control `0.1.92` failed to start with `FileNotFoundError: .../control/0.1.92`; repoint `cwd` (here `config/strata-nemochonk-ultra-128k.json` uses `/opt/strata/components/control/0.1.98`) after every update.
 
 ## What the model and the pack are
 
@@ -97,9 +117,7 @@ system RAM. The engine log for this box (91 GB RAM) shows the plan:
 - **15.57 GiB of experts stay in VRAM** (5,002 slots) and about **29.9 GiB live in RAM**; nothing is read from the SSD.
 - **The KV cache is elastic** (`kv_max 1.25 GiB`): when a longer prompt needs more KV, the engine shrinks the hot expert
   pool to make room (the engine log shows `elastic pool shrink` lines during a long read).
-- **DMTP5 is loaded but speculative decode is off at this residency.** With only 34 % of experts in VRAM the engine
-  disables drafting; the draft weights (939 MiB, 512/512 experts, top_k=10) still occupy their share. On a card with more
-  VRAM the same pack can turn drafting on.
+- **DMTP5 is loaded and active at this residency since Strata 0.2.46 / engine 0.1.97.** On the older 0.2.40 / engine 0.1.93 build, drafting was off at T=1.0 with only 34 % of experts in VRAM; the updated engine now runs lossless sampled drafting at T=1.0 (see the 2026-12-30 update table). The draft weights (939 MiB, 512/512 experts, top_k=10) still occupy their share of memory.
 - The server adds `--ram-gib 42.17 --vram-gib 23.54` from its fit on this machine; those two values are not in the config
   args and were the plan the engine booted with.
 - `--parallel 3` is passed through `EXTRA_ARGS`; the lane still does not scale past about 105 t/s total across 4 streams.
@@ -109,7 +127,7 @@ system RAM. The engine log for this box (91 GB RAM) shows the plan:
 The reference box keeps its models under `~/Strata-data` and the components under `~/.local/share/strata/components`.
 This example uses `/var/lib/strata-data` and `/opt/strata/components`; change the paths to match the machine.
 
-1. **Install Strata 0.2.40** (app and terminal) and select Mistral 5 Nano NemoChonk-Nano-95B-A7B once in the app (or run
+1. **Install Strata 0.2.46** (app and terminal) and select Mistral 5 Nano NemoChonk-Nano-95B-A7B once in the app (or run
    the equivalent `strata launch`) with the files in place: this installs the `strata-nemochonk` engine component under
    `components/shapes/nemochonk/engine/` and builds the `tokenizer-serve` folder next to `tokenizer/` (the Tekken files
    converted to `vocab.json` / `merges.txt` / `token_type.json` plus the chat template). The unit below reuses both.
